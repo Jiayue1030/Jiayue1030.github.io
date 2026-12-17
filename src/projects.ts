@@ -34,6 +34,22 @@ export const projects: Project[] = [
     tags: ["ai-agents", "typescript", "search"],
   },
   {
+    slug: "team-nudge",
+    name: "team-nudge",
+    line: "Clear asks and autonomy levels for leads: a relationship graph of who routes work to whom, valid pushback vs sarcasm, overload flags — and nudge drafts you send yourself.",
+    repo: "https://github.com/jiayuezyn/team-nudge",
+    status: "live",
+    tags: ["ai-agents", "python", "leadership"],
+  },
+  {
+    slug: "malaysia-persona-kit",
+    name: "malaysia-persona-kit",
+    line: "Validate Malaysian synthetic personas before any LLM sees them: NRIC gender parity, postcode/state consistency, MY phone shapes, BNM banks. Stdlib only.",
+    repo: "https://github.com/jiayuezyn/malaysia-persona-kit",
+    status: "live",
+    tags: ["python", "data-quality", "malaysia"],
+  },
+  {
     slug: "vertebra",
     name: "vertebra",
     line: "The backbone for modular backends: events, actions, audit and channels, built for AI agents to drive safely.",

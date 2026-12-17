@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>malaysia-persona-kit — validator demo</title>
+<style>
+  body{margin:0;background:#0a0e14;color:#d5dae2;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 22px}
+  .bar{padding:10px 20px;border-bottom:1px solid #1d2634;color:#3fdc97;margin:-16px -22px 14px}
+  textarea{width:100%;min-height:150px;background:#0f1520;border:1px solid #1d2634;color:#d5dae2;border-radius:8px;padding:10px;font:12px ui-monospace,monospace}
+  button{background:#0f1520;border:1px solid #1d2634;color:#d5dae2;font:12px ui-monospace,monospace;padding:7px 14px;border-radius:6px;cursor:pointer;margin:8px 0}
+  button:hover{border-color:#3fdc97;color:#3fdc97}
+  button.bad{border-color:#f07178;color:#f07178}
+  pre{background:#0f1520;border:1px solid #1d2634;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:11.5px;min-height:120px}
+  .fail{color:#f07178}.ok{color:#3fdc97}.warn{color:#ffb454}.dim{color:#7c8698}
+  a{color:#59c2ff}
+</style></head>
+<body>
+<div class="wrap">
+<div class="bar">malaysia-persona-kit · paste-a-persona validator (the same checks as `mypersona check`, in your browser)</div>
+<textarea id="inp">{
+  "name": "Nur Aisyah binti Roslan",
+  "nric": "950310-10-1234",
+  "gender": "female",
+  "state": "Selangor",
+  "postcode": "40450",
+  "phone": "012-3456789",
+  "bank": "Maybank"
+}</textarea>
+<button onclick="check()">▶ run checks</button>
+<button class="bad" onclick="document.getElementById('inp').value=BAD;">load a broken persona</button>
+<pre id="out">paste a persona (JSON) and press run. All data stays in this tab.</pre>
+<div class="dim" style="margin-top:10px">Checks mirror src/mypersona/checks.py: NRIC format/date/birthplace/gender-parity, postcode↔state ranges, MY phone shapes, BNM bank list. Name heuristics are warnings, never verdicts.
+<a href="https://github.com/jiayuezyn/malaysia-persona-kit">source ↗</a></div>
+</div>
+<script>
+const BAD = {
+  "name": "Parity Clash",
+  "nric": "950310-10-1233",
+  "gender": "female",
+  "state": "Selangor",
+  "postcode": "40450",
+  "phone": "123-45",
+  "bank": "Chase Bank"
+};
+const BIRTHPLACE = {"01":"Johor","02":"Kedah","03":"Kelantan","04":"Melaka","05":"Negeri Sembilan","06":"Pahang","07":"Pulau Pinang","08":"Perak","09":"Perlis","10":"Selangor","11":"Terengganu","12":"Sabah","13":"Sarawak","14":"Kuala Lumpur","15":"Labuan","16":"Putrajaya"};
+const RANGES = {"Selangor":[40000,48999],"Kuala Lumpur":[50000,62999],"Johor":[79000,86999],"Kedah":[5000,9810],"Kelantan":[15000,18500],"Melaka":[75000,78300],"Negeri Sembilan":[70000,73509],"Pahang":[25000,28800],"Pulau Pinang":[10000,14800],"Perak":[30000,36999],"Perlis":[1000,2700],"Terengganu":[20000,24300],"Sabah":[87000,91999],"Sarawak":[93000,98799],"Putrajaya":[62000,62999],"Labuan":[87000,87999]};
+const BANKS = ["Maybank","CIMB Bank","Public Bank","RHB Bank","Hong Leong Bank","AmBank","Bank Islam","Bank Rakyat","Alliance Bank","Affin Bank","OCBC Bank","UOB","HSBC","Standard Chartered","Citibank"];
+const out = (lvl, check, msg) => ({lvl, check, msg});
+
+function checkPersona(p) {
+  const v = [];
+  if (!p.nric || !/^\d{6}-\d{2}-\d{4}$/.test(p.nric)) return [out("error","nric.format","expected YYMMDD-PS-####G")];
+  const [ymd, code, tail] = p.nric.split("-");
+  const yy = +ymd.slice(0,2), mm = +ymd.slice(2,4), dd = +ymd.slice(4,6);
+  const year = yy <= (new Date().getFullYear() % 100) ? 2000 + yy : 1900 + yy;
+  const birth = new Date(year, mm - 1, dd);
+  if (birth.getMonth() + 1 !== mm || birth.getDate() !== dd)
+    v.push(out("error","nric.date", ymd + " is not a valid birth date"));
+  const st = BIRTHPLACE[code];
+  if (st) v.push(out("ok","nric.birthplace", st));
+  else if (+code >= 21 && +code <= 59) v.push(out("info","nric.birthplace","born abroad (" + code + ")"));
+  else v.push(out("error","nric.birthplace","unknown birthplace code " + code));
+  const derived = (+tail.slice(-1)) % 2 ? "male" : "female";
+  if (p.gender && p.gender !== derived) v.push(out("error","nric.gender","gender digit says " + derived + ", persona says " + p.gender));
+  else v.push(out("ok","nric.gender", derived));
+  const pc = parseInt(p.postcode);
+  const hit = Object.entries(RANGES).find(([s,[lo,hi]]) => pc >= lo && pc <= hi);
+  if (!hit) v.push(out("error","postcode.state", pc + " falls in no state range"));
+  else if (hit[0] === p.state) v.push(out("ok","postcode.state", pc + " fits " + hit[0]));
+  else v.push(out("error","postcode.state", pc + " fits " + hit[0] + ", persona says " + p.state));
+  const digits = String(p.phone).replace(/\D/g,"").replace(/^60/,"0");
+  if (digits.startsWith("011") && digits.length >= 10 && digits.length <= 11) v.push(out("ok","phone","mobile 011"));
+  else if (["012","013","014","016","017","018","019","010","015"].includes(digits.slice(0,3)) && digits.length === 10) v.push(out("ok","phone","mobile"));
+  else if (["02","03","04","05","06","07","08","09"].includes(digits.slice(0,2)) && digits.length >= 9) v.push(out("ok","phone","landline"));
+  else v.push(out("error","phone","not a plausible MY number"));
+  if (BANKS.includes(p.bank)) v.push(out("ok","bank","BNM licensed (consumer subset)"));
+  else v.push(out("warning","bank","not in the embedded consumer-bank list — verify against bnm.gov.my"));
+  if (!p.name) v.push(out("error","name","empty"));
+  else if (/test|john doe|asdf/i.test(p.name)) v.push(out("warning","name.pattern","placeholder-looking name"));
+  return v;
+}
+function check() {
+  let p;
+  try { p = JSON.parse(document.getElementById("inp").value); }
+  catch (e) { document.getElementById("out").textContent = "✗ invalid JSON: " + e.message; return; }
+  const v = checkPersona(p);
+  const errs = v.filter(x => x.lvl === "error").length;
+  const lines = v.map(x => (x.lvl === "error" ? "✗ FAIL " : x.lvl === "warning" ? "⚠ warn " : "✓ ok   ") + x.check + ": " + x.msg);
+  lines.push("", "verdict: " + (errs ? "FAIL (" + errs + " error(s))" : "PASS"));
+  document.getElementById("out").innerHTML =
+    lines.join("\n").replace(/✗ FAIL/g, '<span class="fail">✗ FAIL</span>')
+      .replace(/⚠ warn/g, '<span class="warn">⚠ warn</span>')
+      .replace(/✓ ok/g, '<span class="ok">✓ ok</span>')
+      .replace(/verdict: FAIL[^\n]*/, '<span class="fail">$&</span>')
+      .replace(/verdict: PASS/, '<span class="ok">verdict: PASS</span>');
+}
+</script>
+</body></html>

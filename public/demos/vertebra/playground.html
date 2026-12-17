@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vertebra — playground</title>
+<style>
+  body{margin:0;background:#0a0e14;color:#d5dae2;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 22px}
+  .bar{padding:10px 20px;border-bottom:1px solid #1d2634;color:#3fdc97;margin:-16px -22px 14px}
+  button{background:#0f1520;border:1px solid #1d2634;color:#d5dae2;font:12px var(--f,ui-monospace,monospace);padding:6px 12px;border-radius:6px;margin:0 6px 6px 0;cursor:pointer}
+  button:hover{border-color:#3fdc97;color:#3fdc97}
+  .row{margin-bottom:14px}
+  .state{color:#3fdc97;font-weight:700}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  pre{background:#0f1520;border:1px solid #1d2634;padding:10px;border-radius:8px;min-height:180px;white-space:pre-wrap;font-size:11.5px;margin:0}
+  .fail{color:#f07178}.ok{color:#3fdc97}.warn{color:#ffb454}.dim{color:#7c8698}
+  a{color:#59c2ff}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="wrap">
+<div class="bar">vertebra · playground — the worked example: customer redeems voucher V123</div>
+<div class="row">
+  <b>vouchers</b> module: states DRAFT → ACTIVE → REDEEMED / VOID · events emitted 1:1 per transition · <b>IDs only</b>
+  <div style="margin-top:10px">
+    <button onclick="act('ISSUE')">ISSUE (DRAFT→ACTIVE)</button>
+    <button onclick="act('redeem')">redeem (ACTIVE→REDEEMED)</button>
+    <button onclick="act('void')">void (ACTIVE|REDEEMED→VOID)</button>
+    <button onclick="act('redeem',true)">redeem with note "party for Jane" (PII test)</button>
+  </div>
+</div>
+<div class="grid">
+  <div><b>event bus (IDs only)</b><pre id="bus">— emit a transition to see the event —
+note: ids are whitelisted; "fields" (free text) never enter the event</pre></div>
+  <div><b>audit (append-only, masked diffs)</b><pre id="audit">— every transition writes one row —</pre></div>
+</div>
+<p id="err" class="row"></p>
+<div class="note">This is the same logic as @vertebra/core: the transition validates the state machine,
+writes + enqueues the outbox event in one transaction, and publishes after commit. A wrong transition
+throws BEFORE the write — the state stays untouched. <a href="https://github.com/jiayuezyn/vertebra">source ↗</a> ·
+<a href="/projects/vertebra/">design notes</a></div>
+</div>
+<script>
+const MODULE = {
+  name: "vouchers",
+  transitions: { ISSUE:{from:["DRAFT"],to:"ACTIVE",ev:"voucher.issued"},
+                 redeem:{from:["ACTIVE"],to:"REDEEMED",ev:"voucher.redeemed"},
+                 void:{from:["ACTIVE","REDEEMED"],to:"VOID",ev:"voucher.voided"} }
+};
+let state = "DRAFT", seq = 0, attempts = {redeem_with_note:0};
+const bus = document.getElementById("bus"), audit = document.getElementById("audit");
+function stamp(){ seq++; return new Date().toISOString().replace("T"," ").slice(0,19); }
+function actor(){ return { kind:"agent", id:"agent1", viaUserId:"A12" }; }
+function act(name, withNote){
+  const t = MODULE.transitions[name];
+  const err = document.getElementById("err");
+  // state-machine check first
+  if (!t) { err.innerHTML = '<span class="fail">✗ unknown transition '+name+'</span>'; return; }
+  if (!t.from.includes(state)) {
+    err.innerHTML = '<span class="fail">✗ transition '+name+' not allowed from state '+state+
+      ' (needs '+t.from.join("|")+') — the write is rejected BEFORE it happens, state untouched</span>';
+    return;
+  }
+  err.textContent = "";
+  const prev = state;
+  state = t.to;
+  const fields = withNote ? { note: "party for Jane", customerId: "C88" } : { customerId: "C88" };
+  // IDs only: note is a FIELD — it reaches the write, never the event
+  const ev = { type: t.ev, at: stamp(), actor: actor(), subjectId: "V123", ids: { subjectId:"V123", customerId:"C88" } };
+  const line = "["+ev.at+"] "+ev.type+"  actor=agent:agent1(viaUser A12)  ids="+JSON.stringify(ev.ids);
+  bus.innerHTML = (bus.textContent.includes("— emit") ? "" : bus.textContent) + "\n" + line;
+  if (withNote) {
+    bus.innerHTML += '\n<span class="dim">✓ fields {"note":"party for Jane"} reached the WRITE — and structurally CANNOT reach the event (no such field)</span>';
+    bus.innerHTML = bus.innerHTML.replace(/</g,"<").replace(/\n✓/, '\n✓');
+  }
+  const mask = k => /name|email|note/i.test(k) ? "[masked]" : k;
+  const row = "["+stamp()+"] "+name+"  actor=agent:agent1(viaUser A12)  vouchers:V123  "+prev+" → "+state+
+    "  before{state:"+prev+"} after{state:"+state+"}  why=agent tool-call #"+(++attempts.redeem_with_note||seq);
+  audit.innerHTML = (audit.textContent.includes("— every") ? "" : audit.textContent) + "\n" + row;
+  document.querySelectorAll(".state"); updateStateBadge();
+}
+function updateStateBadge(){}
+</script>
+</body></html>

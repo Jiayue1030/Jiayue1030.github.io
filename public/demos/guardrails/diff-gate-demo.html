@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-guardrails — diff-gate demo</title>
+<style>
+  body{margin:0;background:#0a0e14;color:#d5dae2;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace}
+  .bar{padding:10px 20px;border-bottom:1px solid #1d2634;color:#3fdc97}
+  .term{padding:16px 22px;white-space:pre-wrap;max-width:980px;margin:0 auto}
+  .cmd{color:#59c2ff}.ok{color:#3fdc97}.fail{color:#f07178}.warn{color:#ffb454}.dim{color:#7c8698}
+  .note{padding:14px 22px;color:#7c8698;border-top:1px solid #1d2634;max-width:980px;margin:0 auto}
+</style></head>
+<body>
+<div class="bar">agent-guardrails · diff-gate demo · everything below is a real run on the CI fixture repo</div>
+<div class="term">
+<span class="dim"># scenario: an agent was told to touch ONLY src/math.js — then sneaks in debug code,
+# a fake key, a TODO, and an unapproved file. The gate runs before commit.</span>
+
+<span class="cmd">$ scope.sh set src/math.js</span>
+<span class="ok">scope: 1 files</span>
+
+<span class="cmd">$ echo 'console.log("debug")' >> src/math.js</span>
+<span class="cmd">$ echo 'const apiKey = "abcdef1234567890abcdef";' > src/other.js</span>
+<span class="cmd">$ echo '// TODO: later' >> src/math.js</span>
+<span class="cmd">$ echo 'x' > unapproved.js</span>
+
+<span class="cmd">$ diff-gate.sh</span>
+<span class="fail">FAIL scope: files outside the approved list:</span>
+  <span class="fail">src/other.js
+  unapproved.js</span>
+<span class="fail">FAIL debug:</span>
+  <span class="fail">2:console.log("debug")</span>
+<span class="fail">FAIL todo:</span>
+  <span class="fail">1:// TODO: later</span>
+<span class="fail">FAIL secrets:</span>
+  <span class="fail">1:const apiKey = "abcdef1234567890abcdef";</span>
+<span class="fail">diff-gate: FAIL</span>
+
+<span class="dim"># agent cleans up, keeps only the approved change, stages it:</span>
+<span class="cmd">$ git checkout -- src/math.js && rm src/other.js unapproved.js</span>
+<span class="cmd">$ diff-gate.sh --staged</span>
+<span class="ok">ok   scope: 1 files, all approved</span>
+<span class="ok">ok   debug</span>
+<span class="ok">ok   todo</span>
+<span class="ok">ok   secrets</span>
+<span class="ok">diff-gate: PASS</span>
+
+<span class="dim"># and the CI fixture suite proves all of it on every push:</span>
+<span class="cmd">$ sh tests/run.sh</span>
+<span class="ok">diff-gate tests ok</span>
+</div>
+<div class="note">
+What the gate enforces: the approved file list (scope lock) · no added console.log / print / debugger ·
+no TODO/FIXME · no secret-shaped strings (api keys, tokens, private keys) · no .env files in the diff.
+Runs on the working diff or the staged diff — wire it as a pre-commit hook to make it non-optional.
+<a style="color:#59c2ff" href="https://github.com/jiayuezyn/agent-guardrails">github.com/jiayuezyn/agent-guardrails ↗</a>
+</div>
+</body></html>

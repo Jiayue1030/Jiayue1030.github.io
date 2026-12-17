@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compass — one-shot match demo</title>
+<style>
+  body{margin:0;background:#0a0e14;color:#d5dae2;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace}
+  .bar{padding:10px 20px;border-bottom:1px solid #1d2634;color:#3fdc97}
+  .term{padding:16px 22px;white-space:pre-wrap;max-width:980px;margin:0 auto}
+  .cmd{color:#59c2ff}.ok{color:#3fdc97}.fail{color:#f07178}.warn{color:#ffb454}.dim{color:#7c8698}.c{color:#59c2ff}
+  .note{padding:14px 22px;color:#7c8698;border-top:1px solid #1d2634;max-width:980px;margin:0 auto}
+</style></head>
+<body>
+<div class="bar">compass · one-shot match demo · real output from the system-test suite (generated fixtures only)</div>
+<div class="term">
+<span class="dim"># requirements, free text (Manglish ok), no structured fields needed:</span>
+<span class="cmd">$ curl -s -X POST localhost:3000/api/match -H 'content-type: application/json' -d '{
+    "freeText": "any room BUT must have own bathroom (attached, not sharing),
+                 walking distance to MRT/LRT station, covered walkway preferred",
+    "budget": 1000,
+    "destination": {"lat": 3.1479, "lng": 101.7131, "name": "Bukit Bintang MRT"}
+  }'</span>
+
+<span class="dim"># criteria parsed:</span>
+<span class="ok">{"bathroom":"attached","electric":null,"musts":["own bathroom (attached, not sharing)",
+ "walking distance to MRT/LRT station","covered or connected walkway preferred"]}</span>
+
+<span class="dim"># pipeline streams live:</span>
+<span class="warn">→ gather: agentic search (tool-calling)…</span>
+<span class="warn">→ gathered 9 listings · site scrapers off (generic web-search path)</span>
+<span class="warn">→ geocoding 7 listing(s) without coordinates… (nominatim, 1 req/s)</span>
+<span class="ok">  geocoded "Kepong" → 3.2140,101.6348</span>
+<span class="ok">  geocoded "Ampang Hilir" → 3.1585,101.7401</span>
+<span class="ok">  geocoded "Puchong" → 3.0432,101.6170</span>
+<span class="warn">→ computing transit commute + scam for 7 listings against 1 target(s)…</span>
+<span class="ok">→ ranked: results[9]</span>
+
+<span class="dim"># results (every card links to the real listing):</span>
+<span class="ok">1. RM1000 · Fortune Centra@Kepong · vivahomes.my</span>
+   <span class="dim">   score 62 · commute 29 min @ Bukit Bintang MRT (office area) · scam: clean</span>
+<span class="ok">2. RM890  · Orange Pekoe, Bukit Bintang · roomz.asia</span>
+   <span class="dim">   score 66 · commute 10 min @ Bukit Bintang MRT (office area) · scam: clean</span>
+<span class="ok">3. RM1035 · 0 deposit room in Times Square, Private Bathroom · www.ibilik.com</span>
+   <span class="dim">   score 62 · commute 6 min @ Bukit Bintang MRT (office area) · scam: clean</span>
+<span class="fail">4. RM750  · Walking distance to Bukit Bintang MRT and monorail · carousell</span>
+   <span class="dim">   score 43 · commute 12 min · ⚠ scam: likely_scam (below-market + booking-fee pattern)</span>
+
+<span class="dim"># token usage: 2,059 · source: live · searchId: 42</span>
+</div>
+<div class="note">
+Every result: real sourceUrl · match score with reasons · rail commute minutes + named target · scam verdict.
+Thin results are reported thin — no fabricated listings. Decomposed endpoints (paste-listing, evaluate-listing,
+commute, scam-check) exist for agents that fetch pages with their own browser.
+<a style="color:#59c2ff" href="https://github.com/jiayuezyn/compass">github.com/jiayuezyn/compass ↗</a> ·
+<a style="color:#59c2ff" href="https://jiayuezyn.github.io/projects/compass/">design notes</a>
+</div>
+</body></html>
