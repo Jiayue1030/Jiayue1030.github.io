@@ -1,0 +1,44 @@
+---
+import type { Project } from "../projects";
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const live = p.status === "live";
+const href = live ? `/projects/${p.slug}/` : p.repo;
+---
+<article class="unit">
+  <header>
+    <span class={`dot ${live ? "ok" : "warn"}`}>●</span>
+    <h3><a href={href}>{p.name}.service</a></h3>
+    <span class={`state ${live ? "ok" : "warn"}`}>{live ? "active (running)" : "planned"}</span>
+  </header>
+  <p class="line">{p.line}</p>
+  <p class="meta">
+    {p.tags.map((t) => <span class="tag">[{t}]</span>)}
+    <a class="open" href={p.repo}>src ↗</a>
+  </p>
+</article>
+
+<style>
+  .unit {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--green);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+  }
+  .unit:has(.warn) { border-left-color: var(--amber); }
+  header { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  h3 { margin: 0; font-size: 0.95rem; }
+  h3 a { color: var(--fg); }
+  h3 a:hover { color: var(--green); }
+  .ok { color: var(--green); }
+  .warn { color: var(--amber); }
+  .state { margin-left: auto; font-size: 0.75rem; }
+  .state.ok { color: var(--green); }
+  .state.warn { color: var(--amber); }
+  .line { margin: 0.45rem 0 0.5rem; color: var(--fg); }
+  .meta { margin: 0; color: var(--dim); font-size: 0.78rem; }
+  .tag { margin-right: 0.45rem; }
+  .open { margin-left: auto; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: baseline; }
+</style>

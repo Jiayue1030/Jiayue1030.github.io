@@ -1,50 +1,62 @@
 ---
 import Base from "../layouts/Base.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import ServiceCard from "../components/ServiceCard.astro";
 import { projects } from "../projects";
 ---
-<Base title="Jia Yue">
+<Base title="jiayuezyn — agent systems, guardrails, backbones">
   <div class="shell">
     <aside class="rail">
-      <h1>Hi, I'm Jia Yue 👋</h1>
+      <p class="prompt"><span class="green">jiayuezyn@portfolio</span>:<span class="cyan">~</span>$ whoami</p>
+      <h1>Jia Yue Tan</h1>
       <p class="thesis">
-        I build systems where AI agents and people can act safely — one owner per concept,
-        dry-run first, AI proposes and a human activates. Currently: agent guardrails, a
-        module backbone, and an information-gathering agent that finds rooms near MRT stations.
+        I build systems where AI agents and people can act safely — one owner per
+        concept, dry-run first, AI proposes and a human activates.
       </p>
-      <p class="muted">Data Science Engineer in Kuala Lumpur. Agents, data pipelines and backend design.</p>
-      <nav class="railnav">
-        <a href="/#projects">Projects</a>
-        <a href="https://github.com/jiayuezyn">GitHub</a>
-        <a href="https://www.linkedin.com/in/jia-yue-tan-813003186/">LinkedIn</a>
-      </nav>
+      <dl class="facts">
+        <div><dt>role</dt><dd>Data Science Engineer · Kuala Lumpur</dd></div>
+        <div><dt>focus</dt><dd>agent guardrails · module backbones · data pipelines</dd></div>
+        <div><dt>mode</dt><dd><span class="green">● open to interesting problems</span></dd></div>
+      </dl>
+      <p class="prompt"><span class="green">jiayuezyn@portfolio</span>:<span class="cyan">~</span>$ ls links/</p>
+      <ul class="links">
+        <li><a href="https://github.com/jiayuezyn">github.com/jiayuezyn</a></li>
+        <li><a href="https://www.linkedin.com/in/jia-yue-tan-813003186/">linkedin/jia-yue-tan</a></li>
+        <li><a href="mailto:jiayue1030@gmail.com">jiayue1030@gmail.com</a></li>
+      </ul>
     </aside>
-    <section id="projects" class="feed">
-      <h2>Projects</h2>
+
+    <section id="services" class="feed">
+      <p class="prompt"><span class="green">jiayuezyn@portfolio</span>:<span class="cyan">~</span>$ systemctl list-units --type=service</p>
       <div class="grid">
-        {projects.map((p) => <ProjectCard project={p} />)}
+        {projects.map((p) => <ServiceCard project={p} />)}
       </div>
+      <p class="prompt tail"><span class="green">jiayuezyn@portfolio</span>:<span class="cyan">~</span>$ <span class="cursor">▊</span></p>
     </section>
   </div>
 </Base>
 
 <style>
-  .shell { display: grid; grid-template-columns: 320px 1fr; gap: 3rem; align-items: start; }
-  .rail { position: sticky; top: 2.5rem; }
-  .rail h1 { font-size: 2rem; margin-bottom: 0.75rem; }
-  .rail p, .feed, .card { user-select: text; }
-  .thesis { margin-bottom: 0.75rem; }
-  .muted { color: var(--muted); }
-  .railnav { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 1.25rem; }
-  .railnav a { text-decoration: none; font-weight: 500; }
-  .railnav a::before { content: "→ "; color: var(--muted); }
-  .feed h2 { margin-top: 0; }
-  .grid { display: grid; gap: 1rem; }
+  .shell { display: grid; grid-template-columns: 340px 1fr; gap: 3rem; align-items: start; }
+  .rail { position: sticky; top: 2rem; }
+  .prompt { color: var(--dim); margin-bottom: 0.75rem; font-size: 0.85rem; }
+  .prompt.tail { margin-top: 2rem; }
+  .green { color: var(--green); }
+  .cyan { color: var(--cyan); }
+  h1 { font-size: 1.9rem; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+  .thesis { margin-bottom: 1.25rem; }
+  .facts { margin: 0 0 1.5rem; border-left: 2px solid var(--line); padding-left: 0.9rem; }
+  .facts div { margin-bottom: 0.5rem; }
+  dt { color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  dd { margin: 0; }
+  .links { list-style: none; padding: 0; margin: 0; }
+  .links li::before { content: "- "; color: var(--dim); }
+  .feed h2 { display: none; }
+  .grid { display: grid; gap: 0.9rem; }
+  .cursor { animation: blink 1.1s steps(2) infinite; color: var(--green); }
+  @keyframes blink { 50% { opacity: 0; } }
 
   @media (max-width: 880px) {
     .shell { grid-template-columns: 1fr; gap: 2rem; }
     .rail { position: static; }
-    .railnav { flex-direction: row; flex-wrap: wrap; gap: 1rem; }
-    .railnav a::before { content: none; }
   }
 </style>

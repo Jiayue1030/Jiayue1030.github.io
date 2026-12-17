@@ -3,7 +3,7 @@ interface Props {
   title: string;
   description?: string;
 }
-const { title, description = "Jia Yue builds systems where people and AI agents can act safely." } = Astro.props;
+const { title, description = "Jiayue Tan — agent guardrails, module backbones and data pipelines that make AI safe to ship." } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -15,56 +15,64 @@ const { title, description = "Jia Yue builds systems where people and AI agents 
     <title>{title}</title>
   </head>
   <body>
-    <header class="wrap nav">
-      <a href="/" class="brand">Jia Yue</a>
-      <nav>
-        <a href="/#projects">Projects</a>
-        <a href="https://github.com/jiayuezyn">GitHub</a>
-        <a href="https://www.linkedin.com/in/jia-yue-tan-813003186/">LinkedIn</a>
-      </nav>
-    </header>
-    <main class="wrap">
-      <slot />
-    </main>
-    <footer class="wrap foot">
-      Built with Astro. All demo data on this site is made up.
-    </footer>
+    <div class="wrap">
+      <header class="topbar">
+        <span class="host">jiayuezyn@portfolio</span>
+        <nav>
+          <a href="/#services">~/services</a>
+          <a href="https://github.com/jiayuezyn">github/</a>
+          <a href="https://www.linkedin.com/in/jia-yue-tan-813003186/">linkedin/</a>
+        </nav>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer>
+        <span class="dim">exit 0 · built with astro · all demo data is generated</span>
+      </footer>
+    </div>
   </body>
 </html>
 
 <style is:global>
   :root {
-    --bg: #fafaf9;
-    --fg: #1c1917;
-    --muted: #57534e;
-    --line: #e7e5e4;
-    --card: #ffffff;
-    --accent: #0f766e;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0c0a09;
-      --fg: #f5f5f4;
-      --muted: #a8a29e;
-      --line: #292524;
-      --card: #1c1917;
-      --accent: #2dd4bf;
-    }
+    --bg: #0a0e14;
+    --panel: #0f1520;
+    --fg: #d5dae2;
+    --dim: #7c8698;
+    --line: #1d2634;
+    --green: #3fdc97;
+    --amber: #ffb454;
+    --cyan: #59c2ff;
+    --red: #f07178;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
+  html { background: var(--bg); }
   body {
     margin: 0;
-    background: var(--bg);
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(63, 220, 151, 0.06), transparent 60%),
+      var(--bg);
     color: var(--fg);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 14px/1.65 var(--mono);
   }
-  a { color: var(--accent); }
-  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
-  pre { background: var(--card); border: 1px solid var(--line); padding: 1rem; border-radius: 8px; overflow-x: auto; }
-  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
-  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 1.5rem; padding-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem; }
-  .nav nav { display: flex; gap: 1rem; }
-  .nav a { text-decoration: none; }
-  .brand { font-weight: 700; color: var(--fg); }
-  .foot { color: var(--muted); font-size: 0.85rem; padding-top: 3rem; padding-bottom: 2rem; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { color: var(--green); }
+  code, pre { font-family: var(--mono); }
+  pre { background: var(--panel); border: 1px solid var(--line); padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2.5rem;
+  }
+  .host { color: var(--green); font-weight: 700; }
+  .host::before { content: "◉ "; color: var(--green); }
+  .topbar nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .dim { color: var(--dim); }
+  ::selection { background: var(--green); color: #0a0e14; }
+  footer { padding: 2.5rem 0 2rem; border-top: 1px solid var(--line); margin-top: 3rem; }
+  h1, h2, h3 { font-weight: 700; }
 </style>
