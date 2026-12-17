@@ -2,7 +2,7 @@
 layout: ../../layouts/Project.astro
 title: compass
 line: "An information-gathering agent that finds rooms to rent — custom expectations in, ranked listings with rail commute times out."
-repo: https://github.com/Jiayue1030/compass
+repo: https://github.com/jiayuezyn/compass
 ---
 
 ## The problem

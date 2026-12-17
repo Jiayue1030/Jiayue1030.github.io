@@ -2,7 +2,7 @@
 layout: ../../layouts/Project.astro
 title: dobby-log
 line: A work diary your coding agent writes for you, plus a dashboard and weekly growth suggestions.
-repo: https://github.com/Jiayue1030/dobby-log
+repo: https://github.com/jiayuezyn/dobby-log
 demo: /demos/dobby-log/dobby-viewer.html
 ---
 
@@ -24,7 +24,7 @@ sh scripts/dlog "Fix login redirect" --status done \
 The demo above runs on made-up data. To run it yourself:
 
 ```sh
-git clone https://github.com/Jiayue1030/dobby-log && cd dobby-log
+git clone https://github.com/jiayuezyn/dobby-log && cd dobby-log
 sh scripts/dlog init --demo
 open dashboard/dobby-viewer.html
 ```
