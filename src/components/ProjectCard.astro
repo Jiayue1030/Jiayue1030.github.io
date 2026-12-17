@@ -6,8 +6,8 @@ const live = p.status === "live";
 ---
 <article class="card">
   <h3>
-    {live ? <a href={`/projects/${p.slug}/`}>{p.name}</a> : p.name}
-    {!live && <a class="pill" href={p.repo}>in the works — see repo</a>}
+    <a href={live ? `/projects/${p.slug}/` : p.repo}>{p.name}</a>
+    {!live && <a class="pill" href={p.repo}>in the works</a>}
   </h3>
   <p>{p.line}</p>
   <p class="tags">{p.tags.map((t) => <span>#{t}</span>)}</p>
