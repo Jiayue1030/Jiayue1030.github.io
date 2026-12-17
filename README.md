@@ -1,4 +1,4 @@
-# Jiayue1030.github.io
+# jiayuezyn.github.io
 
 Personal site with project demos. Built with [Astro](https://astro.build), deployed to GitHub Pages by `.github/workflows/deploy.yml`.
 
