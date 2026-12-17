@@ -1,0 +1,22 @@
+---
+import type { Project } from "../projects";
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const live = p.status === "live";
+---
+<article class="card">
+  <h3>
+    {live ? <a href={`/projects/${p.slug}/`}>{p.name}</a> : p.name}
+    {!live && <span class="pill">coming soon</span>}
+  </h3>
+  <p>{p.line}</p>
+  <p class="tags">{p.tags.map((t) => <span>#{t}</span>)}</p>
+</article>
+
+<style>
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; }
+  h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+  p { margin: 0.25rem 0; color: var(--muted); }
+  .tags span { margin-right: 0.5rem; font-size: 0.8rem; }
+  .pill { font-size: 0.7rem; font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.5rem; margin-left: 0.5rem; color: var(--muted); }
+</style>

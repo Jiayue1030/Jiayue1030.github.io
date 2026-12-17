@@ -1,0 +1,26 @@
+---
+import Base from "./Base.astro";
+const { frontmatter } = Astro.props;
+---
+<Base title={`${frontmatter.title} · Jia Yue`} description={frontmatter.line}>
+  <p><a href="/#projects">← All projects</a></p>
+  <h1>{frontmatter.title}</h1>
+  <p class="line">{frontmatter.line}</p>
+  <p><a href={frontmatter.repo}>View on GitHub →</a></p>
+
+  {frontmatter.demo && (
+    <figure class="demo">
+      <iframe src={frontmatter.demo} title={`${frontmatter.title} demo`} loading="lazy"></iframe>
+      <figcaption>Live demo with made-up data. <a href={frontmatter.demo}>Open full screen</a></figcaption>
+    </figure>
+  )}
+
+  <article><slot /></article>
+</Base>
+
+<style>
+  .line { color: var(--muted); font-size: 1.1rem; }
+  .demo { margin: 1.5rem 0; }
+  .demo iframe { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .demo figcaption { font-size: 0.85rem; color: var(--muted); }
+</style>

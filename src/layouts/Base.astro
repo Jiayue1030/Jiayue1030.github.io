@@ -1,0 +1,70 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = "Jia Yue builds systems where people and AI agents can act safely." } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="wrap nav">
+      <a href="/" class="brand">Jia Yue</a>
+      <nav>
+        <a href="/#projects">Projects</a>
+        <a href="https://github.com/Jiayue1030">GitHub</a>
+        <a href="https://www.linkedin.com/in/jia-yue-tan-813003186/">LinkedIn</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap foot">
+      Built with Astro. All demo data on this site is made up.
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #fafaf9;
+    --fg: #1c1917;
+    --muted: #57534e;
+    --line: #e7e5e4;
+    --card: #ffffff;
+    --accent: #0f766e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0a09;
+      --fg: #f5f5f4;
+      --muted: #a8a29e;
+      --line: #292524;
+      --card: #1c1917;
+      --accent: #2dd4bf;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+  pre { background: var(--card); border: 1px solid var(--line); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 1.5rem; padding-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem; }
+  .nav nav { display: flex; gap: 1rem; }
+  .nav a { text-decoration: none; }
+  .brand { font-weight: 700; color: var(--fg); }
+  .foot { color: var(--muted); font-size: 0.85rem; padding-top: 3rem; padding-bottom: 2rem; }
+</style>
