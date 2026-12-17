@@ -8,8 +8,9 @@ import { projects } from "../projects";
     <aside class="rail">
       <h1>Hi, I'm Jia Yue 👋</h1>
       <p class="thesis">
-        I build systems where people and AI agents can act safely: one owner per concept,
-        dry-run before anything touches people or money, AI proposes and a human activates.
+        I build systems where AI agents and people can act safely — one owner per concept,
+        dry-run first, AI proposes and a human activates. Currently: agent guardrails, a
+        module backbone, and an information-gathering agent that finds rooms near MRT stations.
       </p>
       <p class="muted">Data Science Engineer in Kuala Lumpur. Agents, data pipelines and backend design.</p>
       <nav class="railnav">
@@ -31,6 +32,7 @@ import { projects } from "../projects";
   .shell { display: grid; grid-template-columns: 320px 1fr; gap: 3rem; align-items: start; }
   .rail { position: sticky; top: 2.5rem; }
   .rail h1 { font-size: 2rem; margin-bottom: 0.75rem; }
+  .rail p, .feed, .card { user-select: text; }
   .thesis { margin-bottom: 0.75rem; }
   .muted { color: var(--muted); }
   .railnav { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 1.25rem; }
